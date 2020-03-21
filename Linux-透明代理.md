@@ -268,10 +268,10 @@ curl -4sSkL https://myip.ipip.net
 
 <span style="color:red">**建议在 [github](https://github.com/zfl9/ss-tproxy) 上报告 ss-tproxy 相关问题，disqus 评论在国内无法访问，而且也不好追溯。**</span>
 
-**做 代理网关/单臂路由/旁路网关 时，ss-tproxy 主机代理正常，其它主机代理异常**
+**做 代理网关/单臂路由/旁路网关 时，ss-tproxy 主机代理正常，其它主机代理异常**<br>
 如果异常情况为：黑名单地址正常访问，白名单地址不可访问；那么请将 `ipts_set_snat`（IPv4）、`ipts_set_snat6`（IPv6）设为 true。另外检查一下 ss-tproxy 主机上是否预设了某些 iptables 规则，有部分 Linux 系统会将 FORWARD 链的默认策略设为 DROP 状态，如果有这种情况，请进行一些合理的调整，如果对 iptables 不是很熟悉，请参照下面的步骤，配置 pre_start 钩子函数。
 
-**代理出现异常时，应留意系统是否预设了某些 iptables 规则、是否有相关规则与 ss-tproxy 冲突**
+**代理出现异常时，应留意系统是否预设了某些 iptables 规则、是否有相关规则与 ss-tproxy 冲突**<br>
 如果你对 iptables 规则不是很了解，最好请在启动 ss-tproxy 之前将 iptables 规则清空，并将相关的默认策略设为 ACCEPT。建议使用 ss-tproxy 的 `pre_start()` 钩子来做这件事，编辑 ss-tproxy.conf 配置文件，然后添加如下内容即可（这些语句会在 ss-tproxy 执行启动逻辑之前自动执行）：
 ```bash
 pre_start() {
@@ -333,20 +333,20 @@ pre_start() {
 }
 ```
 
-**ss-tproxy status 显示不准确（已运行却显示 stopped）**
+**ss-tproxy status 显示不准确（已运行却显示 stopped）**<br>
 首先检查 ss-tproxy.conf 中的 `opts_ss_netstat` 选项是否设置正确，默认是 auto 自选选择模式，即如果有 ss 就优先使用 ss 命令，如果没有才会去使用 netstat 命令；如果自动选择模式对你不适用，那么可以改为 ss 或 netstat 来明确告诉 ss-tproxy 你要使用哪个端口检测命令。如果确认不是设置问题，而是在执行 `ss-tproxy start|restart` 操作后，某些状态为 `stopped`，然后当你再次执行 `ss-tproxy status` 查看状态时，它们又变为了 `running`，那么不用担心，这只是 ss/netstat 的一个检测延迟而已。
 
-**ss-tproxy 现在是否支持 ipv6 的透明代理（v4.x 版本已支持）**
+**ss-tproxy 现在是否支持 ipv6 的透明代理（v4.x 版本已支持）**<br>
 ipv6 已经在 ss-tproxy v4.x 中实现，欢迎大家进行测试，我目前并没有 ipv6 环境，测试是在某位热心网友协助下进行的，在此表示感谢。虽然 ss-tproxy v4.6 版本的 ipv6 透明代理不需要任何额外的配置，直接使用 gua 地址即可实现透明代理，但是仍然有个比较烦的地方，那就是 gua 地址随时会变化；如果无法忍受这种情况，可以给我们的设备分配一个 ula 地址段，ula 地址就如同 192.168.0.0/16 这样的 ipv4 私有地址，我们仅需给 ss-tproxy 主机固定一个 ula 地址，然后将其它主机的 ipv6 默认网关设为 ss-tproxy 主机的 ula 地址即可，因为 ula 地址是我们自己内部管理和分配的，不会随时变动，这样就不用被 gua 地址牵着鼻子走了。不过要注意，如果使用 ula 地址实现 ipv6 透明代理，那么请打开 ss-tproxy.conf 的 `ipts_set_snat6` 选项，因为 ula 地址不可以在公网上被路由。
 
-~~**特别注意，ss-tproxy v3.0+ 要求代理服务器支持 udp 转发**~~
+~~**特别注意，ss-tproxy v3.0+ 要求代理服务器支持 udp 转发**~~<br>
 对于 ss/ssr 来说，ss-redir/ssr-redir 需要开启 udp relay 功能，然后 ss-server/ssr-server 也需要开启 udp relay 功能，如果服务器还有防火墙规则，请注意放行对应的 udp 端口，此外还请确认你当地的 ISP 没有对 udp 流量进行恶意丢包。对于 v2ray（vmess），因为它的 udp 是通过 tcp 转发出去的（即 `udp over tcp`），所以不需要放行服务器的防火墙端口，也不需要担心 ISP 对 udp 流量的恶意干扰，因为走的是 tcp 而不是 udp。
 > **ss-tproxy v4.6 版本已内置 tcponly 模式，如果 udp relay 始终失败，建议使用 tcponly 模式**。 
 
-**如何只对指定的 host/addr 进行代理，其它的通通走直连**
+**如何只对指定的 host/addr 进行代理，其它的通通走直连**<br>
 其实非常简单，使用 gfwlist 模式即可；gfwlist 模式会读取 gfwlist.txt、gfwlist.ext 两个黑名单文件，如果你只想代理某些域名、IP、网段，其它的都不想代理，可以直接将 gfwlist.txt 文件清空（执行命令 `true >/etc/ss-tproxy/gfwlist.txt`），然后编辑 gfwlist.ext 文件，填写要代理的域名、IP、网段即可（文件中有格式说明）。注意，在这种模式下就不要执行 `update-chnlist`、`update-gfwlist` 命令了，因为它们会操作 gfwlist.txt 文件。
 
-**如何将 socks5 代理转换为 ss-tproxy v3.0+ 可用的透明代理**
+**如何将 socks5 代理转换为 ss-tproxy v3.0+ 可用的透明代理**<br>
 如果觉得编译 ss-libev、ssr-libev 很麻烦，也可以使用 [ipt2socks](https://github.com/zfl9/ipt2socks) 工具给任意 socks5 代理提供透明代理支持（如 ss-local、ssr-local、ssh动态端口转发、v2ray的socks5传入协议），ipt2socks 的具体编译方法在 README 中有详细说明，当然你也可以使用 redsocks/redsocks2 来做这种转换工作，这里就以 ipt2socks 为例吧。ipt2socks 的必要参数只有两个：`-s` 指定后端 socks5 服务器的地址，`-p` 指定后端 socks5 服务器的端口，一些例子：
 ```bash
 # 默认为纯 TPROXY 模式
@@ -402,25 +402,25 @@ start_sslocal_ipt2socks() {
 }
 ```
 
-**iptables: No chain/target/match by that name**
+**iptables: No chain/target/match by that name**<br>
 如果是 iptables -j TPROXY 这条命令报的错（使用 `ss-tproxy start -x` 可查看调试信息），那就是没有 TPROXY 模块。
 
-**ss-tproxy.conf 中的函数不可重复定义**
+**ss-tproxy.conf 中的函数不可重复定义**<br>
 特别注意，因为 ss-tproxy 和 ss-tproxy.conf 都是一个 bash 脚本，所以这两个文件的内容也必须符合 bash 的语法规则，比如你不能在里面重复定义一个函数，虽然这不会报错，但是只有最后一个函数才会生效，这可能会坑死你，如果你定义了多个同名的 bash 函数，请将它们合并为一个！
 
-**切换为 gfwlist 模式后不能正常代理了**
+**切换为 gfwlist 模式后不能正常代理了**<br>
 从其它模式切换到 gfwlist 模式时可能会出现此问题，原因是因为内网主机的 DNS 缓存。在访问被墙网站时，比如 www.google.com，客户机首先会进行 DNS 解析，因为之前解析过这个域名，因此客户机实际上并没有向外部网络发送 dns 解析请求，而是直接取出缓存中的 IP 地址，然后访问它；因为解析请求没有经过 ss-tproxy 主机的 dnsmasq 处理，所以对应 IP 也没有添加到 ipset-gfwlist 集合中，导致客户机发给该 IP 的数据包不会被 ss-tproxy 处理，也就是走直连出去了，GFW 当然不会让它通过了，也就出现了连接被重置等问题。解决方法也很简单，对于 Windows，请先关闭浏览器，然后打开 cmd.exe，执行 `ipconfig /flushdns` 来清空 DNS 缓存，然后重新打开浏览器，应该正常了；其它系统也差不多，清理 DNS 缓存即可。
 
-**有时会无法访问代理服务器**
+**有时会无法访问代理服务器**<br>
 如果你在 ss-tproxy 中使用自己的 VPS 代理服务，且出现这么一个现象：访问其它地址都没问题，唯独不能正常访问自己的 VPS，比如 ssh 连不上，那么请检查你是否修改了这两个内核参数：`net.ipv4.tcp_tw_reuse`、`net.ipv4.tcp_tw_recycle`，请确认它们的值都为 0（也就是禁用），vps 端和本地主机都检查一下，这两个内核参数其实默认都是为 0 的，也就是说，只要你没动过内核参数，基本不会出现这种诡异的问题。
 
-**ss-tproxy 支持什么发行版**
+**ss-tproxy 支持什么发行版**<br>
 一般都支持，没有限制。如果是路由器的那种系统或者其它的精简版系统，可能会有点问题，比如 TPROXY 模块缺失，自带的 bash 是阉割版，不支持 shell 数组等语法，不过都有相应的解决办法，不难移植。测试过的系统有：ArchLinux、RHEL、CentOS、Debian、Alpine、OpenWrt。
 
-**ss-tproxy 是否可以运行在虚拟机中**
+**ss-tproxy 是否可以运行在虚拟机中**<br>
 可以。以 VMware 为例，只需将网络设为 **桥接模式** 即可，这样这台虚拟机就接入了当前网络，与物理机没有区别。我在公司就是这样用的。
 
-**切换模式、切换节点不方便，能否避免直接修改文件**
+**切换模式、切换节点不方便，能否避免直接修改文件**<br>
 这确实是个问题，切换节点需要修改配置文件，切换模式需要修改配置文件，有没有更加简便一些的方式？抱歉，没有。不过因为 ss-tproxy.conf 是一个 shell 脚本，所以我们可以在这里面做些文章。如果你有很多个节点（付费机场一般都是，当然 ss-tproxy 可能更适合自建代理的用户），可以这样做：
 ```bash
 # 编辑 /etc/ss-tproxy/ss-tproxy.conf 配置文件，在尾部添加两行代码：
@@ -457,7 +457,7 @@ ss-tproxy restart node-2 # 切换至 /etc/ss-tproxy/node-2.conf（内部会执�
 ss-tproxy restart        # 依旧使用 node-2.conf 节点，因为 node.conf 仍然指向 node-2.conf
 ```
 
-**如何提高代理的性能（当然仅针对 ss-redir、ssr-redir 这些）**
+**如何提高代理的性能（当然仅针对 ss-redir、ssr-redir 这些）**<br>
 首先，优先选择 C 语言版的 SS/SSR，当然 Python 版也没问题，然后服务器的监听端口我个人觉得 80 和 443 比较好一点，8080 也可以，貌似这些常用端口可以减少 QoS 的影响，当然这只是我个人的一些意见，然后就是修改内核参数，ss-tproxy 主机的 sysctl.conf 以及 vps 的 sysctl.conf 都建议修改一下，最好同步设置。另外我还有一个提速小技巧，那就是在 ss-tproxy 中启动多个 ss-redir、ssr-redir，它们都监听同一个地址和端口（是的你没听错），对于 ss-redir，需要添加一个 `--reuse-port` 选项来启用端口重用，而对于 ssr-redir，默认情况下就启用了端口重用，而且也没有这个选项。为了简单，这里就以 ss-redir 为例，老规矩，修改 ss-tproxy.conf，添加一个函数，用来启动 N 个 ss-redir 进程：
 ```bash
 start_multiple_ssredir() {
@@ -468,7 +468,7 @@ start_multiple_ssredir() {
 ```
 然后修改我们的启动命令，将 `proxy_startcmd` 改为 `'start_multiple_ssredir 4'`，其中 4 可以改为任意正整数，这个数值的意思是启动多少个 ss-redir 进程，不建议超过当前的 CPU 核心数，太多了性能反而会下降，当然你也可以将它改为 1，此时只会启动一个进程，也就没有所谓的加速了。
 
-**ss-libev、ssr-libev 如何进行多节点负载均衡（SO_REUSEPORT）**
+**ss-libev、ssr-libev 如何进行多节点负载均衡（SO_REUSEPORT）**<br>
 其实非常简单，和上面的多进程 ss-libev、ssr-libev 加速差不多，只不过它们使用的 ss 服务器地址不一样而已，不过记得将 vps 地址加入到 `proxy_svraddr4/6` 数组，`proxy_svrport` 也记得放行相应的 vps 端口，然后定义 `start_load_balancing()` 函数用来启动多个 ss、ssr 进程：
 ```bash
 start_load_balancing() {
@@ -484,7 +484,7 @@ proxy_startcmd='start_load_balancing'
 proxy_stopcmd='kill -9 $(pidof ss-redir) $(pidof ssr-redir)'
 ```
 
-**支持 ss-libev 或 ssr-libev 与 kcptun 一起使用吗**
+**支持 ss-libev 或 ssr-libev 与 kcptun 一起使用吗**<br>
 可以。ss-libev + kcptun 和 ssr-libev + kcptun 操作起来都差不多，为了简单，这里就以 ss-libev 为例。首先我假设你已经在 vps 上运行了 ss-server 和 kcptun-server，并且 ss-server 监听 0.0.0.0:8053/tcp+udp（监听 0.0.0.0 是为了处理 ss-redir 的 udp relay，因为 kcptun 只支持 tcp 协议的加速），kcptun-server 监听 0.0.0.0:8080/udp（用来加速 ss-redir 的 tcp relay，会被封装为 kcp 协议，使用 udp 传输）；当然这些端口都是可以自定义的，我并没有规定一定要使用这两个端口！然后编辑 ss-tproxy.conf，修改 proxy 相关的配置，假设 vps 地址为 1.2.3.4：
 ```bash
 proxy_svraddr4=(1.2.3.4)
