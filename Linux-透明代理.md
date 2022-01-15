@@ -512,3 +512,7 @@ start_sslibev_kcptun() {
 # if TPROXY, RETURN
 -A ufw-not-local -m mark --mark 0x2333 -j RETURN
 ```
+NOTE：如果fwmark不是0x2333，请修改为对应的fwmark。
+
+**请使用root权限执行`ss-tproxy`脚本**<br>
+因为脚本涉及到`iptables`规则的修改，`/etc/resolv.conf`系统文件的修改等；所以，若无特殊说明，请用root权限执行脚本。
