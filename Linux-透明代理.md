@@ -504,3 +504,11 @@ start_sslibev_kcptun() {
 ```
 
 > 其实 ss-tproxy 完全不关心你使用什么代理，也不关心你怎么组合它们，只要逻辑走得通，就没有问题。
+
+**与`UFW`一起使用的问题**<br>
+如果使用了`UFW`，会出现局域网代理流量无法转发的问题，修复方法<https://github.com/zfl9/ss-tproxy/issues/199>：
+打开`/etc/ufw/before.rules`，在`-A ufw-before-input -j ufw-not-local`这行下面加入以下内容：
+```bash
+# if TPROXY, RETURN
+-A ufw-not-local -m mark --mark 0x2333 -j RETURN
+```
