@@ -211,7 +211,7 @@ rm -fr /usr/local/ssr-libev
 
 ### haveged
 如果有时候启动 ss-redir、ss-tunnel 会失败，且错误提示如下，则需要安装 haveged 或 rng-utils/rng-tools。
-```bash
+```
 This system doesn't provide enough entropy to quickly generate high-quality random numbers
 Installing the rng-utils/rng-tools or haveged packages may help.
 On virtualized Linux environments, also consider using virtio-rng.
