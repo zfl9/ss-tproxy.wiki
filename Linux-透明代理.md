@@ -70,8 +70,7 @@ pacman -S iproute2
 ```
 
 ### dnsmasq
-> 对于 gfwlist/chnlist 模式，需要确保该 dnsmasq 支持 `--ipset` 选项。
-
+对于 gfwlist/chnlist 模式，需要确保该 dnsmasq 支持 `--ipset` 选项。
 ```bash
 # CentOS
 yum -y install dnsmasq
@@ -81,13 +80,9 @@ pacman -S dnsmasq
 ```
 
 ### chinadns-ng
-> [chinadns-ng](https://github.com/zfl9/chinadns-ng) 是用 C 语言编写的另一个 chinadns，修复若干问题，优化了性能。
-
+[chinadns-ng](https://github.com/zfl9/chinadns-ng) 是用 C 语言编写的另一个 chinadns，修复若干问题，优化了性能。
 ```bash
-# 获取源码
 git clone https://github.com/zfl9/chinadns-ng
-
-# 编译安装
 cd chinadns-ng
 make && sudo make install
 ```
