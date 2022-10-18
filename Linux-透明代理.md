@@ -274,7 +274,7 @@ curl -4sSkL https://myip.ipip.net
 ## 常见问题
 > ss-tproxy v3.0 已过时，请更新至 ss-tproxy v4.6，此处的问答均针对 ss-tproxy v4.6。
 
-### 做 代理网关/单臂路由/旁路网关 时，ss-tproxy 主机代理正常，其它主机代理异常**
+### 做 代理网关/单臂路由/旁路网关 时，ss-tproxy 主机代理正常，其它主机代理异常
 如果异常情况为：黑名单地址正常访问，白名单地址不可访问；那么请将 `ipts_set_snat`（IPv4）、`ipts_set_snat6`（IPv6）设为 true。另外检查一下 ss-tproxy 主机上是否预设了某些 iptables 规则，有部分 Linux 系统会将 FORWARD 链的默认策略设为 DROP 状态，如果有这种情况，请进行一些合理的调整，如果对 iptables 不是很熟悉，请参照下面的步骤，配置 pre_start 钩子函数。
 
 ### 代理出现异常时，应留意系统是否预设了某些 iptables 规则、是否有相关规则与 ss-tproxy 冲突
@@ -509,7 +509,7 @@ start_sslibev_kcptun() {
 
 > 其实 ss-tproxy 完全不关心你使用什么代理，也不关心你怎么组合它们，只要逻辑走得通，就没有问题。
 
-### 与`UFW`一起使用的问题
+### 与 UFW 一起使用的问题
 如果使用了`UFW`，会出现局域网代理流量无法转发的问题，修复方法<https://github.com/zfl9/ss-tproxy/issues/199>：
 打开`/etc/ufw/before.rules`，在`-A ufw-before-input -j ufw-not-local`这行下面加入以下内容：
 ```bash
@@ -518,5 +518,5 @@ start_sslibev_kcptun() {
 ```
 > 如果fwmark不是0x2333，请修改为对应的fwmark。
 
-### 请使用root权限执行`ss-tproxy`脚本
+### 请使用 root 权限执行 ss-tproxy 脚本
 因为脚本涉及到`iptables`规则的修改，`/etc/resolv.conf`系统文件的修改等；所以，若无特殊说明，请用root权限执行脚本。
