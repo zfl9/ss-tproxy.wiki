@@ -2,4 +2,36 @@
 
 欢迎大家在 [Discussions](https://github.com/zfl9/ss-tproxy/discussions) 页面分享自己的 DNS 方案，我会不定时的将它们整理到 wiki 页面。
 
+## 给内置 DNS 套上 DoH/DoT
+
+以 <https://github.com/AdguardTeam/dnsproxy> 为例，给 direct 和 remote DNS 套上 DoH：
+
+```bash
+dns_direct='127.0.0.1#65001' # 指向 dnsproxy
+dns_direct_white='223.5.5.5 223.6.6.6' # 加入白名单
+
+dns_remote='127.0.0.1#65002' # 指向 dnsproxy
+dns_remote_black='8.8.8.8 8.8.4.4' # 加入黑名单
+
+pre_start() {
+    # 设置所属 group、setgid 权限位 (只需执行一次)
+    set_dns_group dnsproxy
+
+    # 启动 dnsproxy 进程，用于 direct DNS
+    (dnsproxy -l 127.0.0.1 -p 65001 \
+        -u https://dns.alidns.com/dns-query \
+        </dev/null &>>/var/log/dnsproxy.log &)
+
+    # 启动 dnsproxy 进程，用于 remote DNS
+    (dnsproxy -l 127.0.0.1 -p 65002 \
+        -u https://dns.google/dns-query \
+        </dev/null &>>/var/log/dnsproxy.log &)
+}
+
+post_stop() {
+    # 关闭 dnsproxy
+    kill -9 $(pidof dnsproxy) &>/dev/null
+}
+```
+
 // TODO
