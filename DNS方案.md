@@ -13,6 +13,9 @@ dns_direct_white='223.5.5.5 223.6.6.6' # 加入白名单
 dns_remote='127.0.0.1#65002' # 指向 dnsproxy
 dns_remote_black='8.8.8.8 8.8.4.4' # 加入黑名单
 
+# 如果给 remote DNS 套了 DoH/DoT，则不必启用 dns2tcp
+dns2tcp_enable='false'
+
 pre_start() {
     # 设置所属 group、setgid 权限位 (只需执行一次)
     set_dns_group dnsproxy
