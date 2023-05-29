@@ -44,4 +44,33 @@ extra_status() {
 }
 ```
 
+## 在内置 DNS 前面套上 AdGuardHome
+
+来自：https://github.com/zfl9/ss-tproxy/discussions/218
+
+使用 AdGuardHome 可以方便的查看 dns 日志、block 不想要的域名、以及广告过滤。
+
+AdGuardHome 的配置和用法就不介绍了，这里只说下如何接入 ss-tproxy，挂在 dnsmasq 前面：
+
+```bash
+# 让 AdGuardHome 监听 53 端口
+dns_mainport='53'
+
+# dnsmasq 作为 AdGuardHome 的上游，监听非 53 端口
+dnsmasq_bind_port='54'
+
+pre_start() {
+    # 设置所属 group、setgid 权限位 (只需执行一次)
+    set_dns_group /path/to/AdGuardHome
+
+    # 启动 AdGuardHome，以 systemd 为例
+    systemctl start AdGuardHome
+}
+
+post_stop() {
+    # 停止 AdGuardHome，以 systemd 为例
+    systemctl stop AdGuardHome
+}
+```
+
 // TODO
