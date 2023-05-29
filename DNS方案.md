@@ -22,11 +22,13 @@ pre_start() {
 
     # 启动 dnsproxy 进程，用于 direct DNS
     (dnsproxy -l 127.0.0.1 -p 65001 \
+        -b 223.5.5.5:53 \
         -u https://dns.alidns.com/dns-query \
         </dev/null &>>/var/log/dnsproxy.log &)
 
     # 启动 dnsproxy 进程，用于 remote DNS
     (dnsproxy -l 127.0.0.1 -p 65002 \
+        -b 223.5.5.5:53 \
         -u https://dns.google/dns-query \
         </dev/null &>>/var/log/dnsproxy.log &)
 }
