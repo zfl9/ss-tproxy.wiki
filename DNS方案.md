@@ -32,6 +32,11 @@ post_stop() {
     # 关闭 dnsproxy
     kill -9 $(pidof dnsproxy) &>/dev/null
 }
+
+extra_status() {
+    _status "doh/direct" udp_port_is_exists 65001
+    _status "doh/remote" udp_port_is_exists 65002
+}
 ```
 
 // TODO
