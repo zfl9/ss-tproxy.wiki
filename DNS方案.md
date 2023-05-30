@@ -138,6 +138,7 @@ coredns 的配置文件 /etc/ss-tproxy/Corefile：
     import server_common
     import enable_cache
     import enable_hosts
+
     # 转发给 chinadns-ng，进行分流
     forward . 127.0.0.1:65353 {
         import forward_common
@@ -146,20 +147,24 @@ coredns 的配置文件 /etc/ss-tproxy/Corefile：
     }
 }
 
-# 直连 DNS，给 chinadns-ng 用
+# 作为 chinadns-ng 的国内上游
 .:65001 {
     import server_common
     bind 127.0.0.1
+
+    # 转发给 223.5.5.5 (DoT)
     forward . tls://223.5.5.5 {
         import forward_common
         tls_servername dns.alidns.com
     }
 }
 
-# 远程 DNS，给 chinadns-ng 用
+# 作为 chinadns-ng 的可信上游
 .:65002 {
     import server_common
     bind 127.0.0.1
+
+    # 转发给 8.8.8.8 (DoT)
     forward . tls://8.8.8.8 {
         import forward_common
         tls_servername dns.google
