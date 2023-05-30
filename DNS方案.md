@@ -245,7 +245,7 @@ custom_dns_flush() {
 
     # 重启 coredns 进程
     kill -9 $(pidof coredns)
-    pid_coredns=$(coredns </dev/null &>/var/log/coredns.log &)
+    pid_coredns=$(coredns </dev/null &>/var/log/coredns.log & echo $!)
 
     # 更新 pid 文件
     save_pidfile
