@@ -201,21 +201,21 @@ custom_dns_start() {
 
     local chiandns_arg="-c 127.0.0.1#65001 -t 127.0.0.1#65002"
 
-    if is_global_mode; then
+    if is_global_mode; then # 白名单 (ignlist)
         pid_chinadns=$(chinadns-ng $chiandns_arg \
             -m <(list_ext_domain ignlist.ext) \
             -d gfw \
             -a sstp_white,sstp_white6 \
             </dev/null &>/var/log/chinadns.log &
             echo $!)
-    elif is_gfwlist_mode; then
+    elif is_gfwlist_mode; then # 黑名单 (gfwlist)
         pid_chinadns=$(chinadns-ng $chiandns_arg \
             -g gfwlist.txt,<(list_ext_domain gfwlist.ext) \
             -d chn \
             -A sstp_black,sstp_black6 \
             </dev/null &>/var/log/chinadns.log &
             echo $!)
-    elif is_chnroute_mode; then
+    elif is_chnroute_mode; then # 白名单 (ignlist,chnlist,chnroute) + 黑名单 (gfwlist)
         pid_chinadns=$(chinadns-ng $chiandns_arg \
             -g gfwlist.txt,<(list_ext_domain gfwlist.ext) \
             -m chnlist.txt,<(list_ext_domain ignlist.ext) \
