@@ -1,0 +1,87 @@
+# 有效时间单位: "ns", "us" (or "µs"), "ms", "s", "m", "h"
+# (xyz) { ... } 是定义一个配置片段, 通过 import xyz 来引用
+# import 也可以导入外部配置文件，具体见 import 插件的 README
+
+# DNS 缓存相关
+(enable_cache) {
+    # 缓存在到达数量上限之后，才会被随机删除。
+    # 默认缓存数量 256 * 39 = 9984
+    cache {
+        # 30 分钟之内查询过2次，当 ttl 剩余 10% 就会自动预查询
+        prefetch 2 30m 10%
+        # 立刻发送过期缓存, 同时后台刷新缓存, 提高效率
+        serve_stale 24h immediate
+        # 不要缓存 SERVFAIL
+        servfail 0
+        # 不要缓存 NXDOMAIN
+        disable denial
+        # 不要缓存这些域名 比如你的 ddns 域名
+        # disable success ddns.example.com
+    }
+}
+
+# /etc/hosts 相关
+(enable_hosts) {
+    hosts {
+        # 默认会加载 /etc/hosts 以及下面自定义的 hosts
+        #
+        # 自定义 hosts 格式为
+        # ip 域名 别名 别名 别名 ....
+        # 1.2.3.4 example.com us1
+        #
+        # 如果 hosts 没有匹配, 就继续查询
+        fallthrough
+    }
+}
+
+(server_common) {
+    # EDNS0 请求的缓冲区大小
+    bufsize 1232
+    # 记录错误日志 (stdout)
+    errors
+    # 记录详细日志 (stdout)
+    log
+}
+
+(forward_common) {
+    # 禁用健康检查
+    max_fails 0
+}
+
+# 监听 53，接收所有 DNS 请求
+.:54 {
+    import server_common
+    import enable_cache
+    import enable_hosts
+
+    # 转发给 chinadns-ng，进行分流
+    forward . 127.0.0.1:65353 {
+        import forward_common
+        # 因为 chinadns-ng 目前只支持 UDP
+        prefer_udp
+    }
+}
+
+# 作为 chinadns-ng 的国内上游
+.:65001 {
+    import server_common
+    bind 127.0.0.1
+
+    # 转发给 223.5.5.5 (DoT)
+    forward . tls://223.5.5.5 {
+        import forward_common
+        tls_servername dns.alidns.com
+    }
+}
+
+# 作为 chinadns-ng 的可信上游
+.:65002 {
+    import server_common
+    bind 127.0.0.1
+
+    # 转发给 8.8.8.8 (DoT)
+    forward . tls://8.8.8.8 {
+        import forward_common
+        tls_servername dns.google
+    }
+}

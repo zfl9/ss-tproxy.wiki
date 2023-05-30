@@ -82,7 +82,7 @@ post_stop() {
 - coredns 监听 127.0.0.1#65001，作为 chinadns-ng 的国内上游，配置 DoT
 - coredns 监听 127.0.0.1#65002，作为 chinadns-ng 的可信上游，配置 DoT
 
-coredns 的配置文件 /etc/ss-tproxy/Corefile：
+coredns 配置文件 /etc/ss-tproxy/Corefile：
 
 ```nginx
 # 有效时间单位: "ns", "us" (or "µs"), "ms", "s", "m", "h"
@@ -175,5 +175,87 @@ coredns 的配置文件 /etc/ss-tproxy/Corefile：
 配置 /etc/ss-tproxy/ss-tproxy.conf：
 
 ```bash
-# TODO
+dns_custom='true'
+
+# 初始化，脚本加载时调用
+custom_dns_init() {
+    set_dns_group coredns
+    set_dns_group chinadns-ng
+}
+
+# 要加入白名单的ip，启动dns之前调用
+custom_dns_whiteip() {
+    # 格式同 ignlist.ext，一行一个
+    echo "-223.5.5.5"
+}
+
+# 要加入黑名单的ip，启动dns之前调用
+custom_dns_blackip() {
+    # 格式同 gfwlist.ext，一行一个
+    echo "-8.8.8.8"
+}
+
+# 启动dns进程，请务必以dns_procgroup身份运行
+custom_dns_start() {
+    pid_coredns=$(coredns </dev/null &>/var/log/coredns.log & echo $!)
+
+    local chiandns_arg="-c 127.0.0.1#65001 -t 127.0.0.1#65002"
+
+    if is_global_mode; then
+        pid_chinadns=$(chinadns-ng $chiandns_arg \
+            -m <(list_ext_domain ignlist.ext) \
+            -d gfw \
+            -a sstp_white,sstp_white6 \
+            </dev/null &>/var/log/chinadns.log &
+            echo $!)
+    elif is_gfwlist_mode; then
+        pid_chinadns=$(chinadns-ng $chiandns_arg \
+            -g gfwlist.txt,<(list_ext_domain gfwlist.ext) \
+            -d chn \
+            -A sstp_black,sstp_black6 \
+            </dev/null &>/var/log/chinadns.log &
+            echo $!)
+    elif is_chnroute_mode; then
+        pid_chinadns=$(chinadns-ng $chiandns_arg \
+            -g gfwlist.txt,<(list_ext_domain gfwlist.ext) \
+            -m chnlist.txt,<(list_ext_domain ignlist.ext) \
+            -a sstp_white,sstp_white6 \
+            -A sstp_black,sstp_black6 \
+            -4 sstp_white -6 sstp_white6 \
+            </dev/null &>/var/log/chinadns.log &
+            echo $!)
+    fi
+}
+
+# 关闭dns进程，stop时调用
+custom_dns_stop() {
+    kill -9 $(pidof coredns) &>/dev/null
+    kill -9 $(pidof chinadns-ng) &>/dev/null
+}
+
+# 打印运行状态，status时调用
+custom_dns_status() {
+    _status "coredns" process_is_running $pid_coredns
+    _status "chinadns" process_is_running $pid_chinadns
+}
+
+# 清空dns缓存，flush-dnscache时调用
+custom_dns_flush() {
+    ! ss_tproxy_is_started && return
+
+    # 重启 coredns 进程
+    kill -9 $(pidof coredns)
+    pid_coredns=$(coredns </dev/null &>/var/log/coredns.log &)
+
+    # 更新 pid 文件
+    save_pidfile
+}
+
+# 此函数在start的最后一步执行，获取运行时状态，同extra_pid
+custom_dns_pid() {
+    # 格式同shell变量赋值，注意变量命名，防止冲突/覆盖
+    # pid文件是一个shell脚本，下次执行时会source加载它
+    echo "pid_coredns=$pid_coredns"
+    echo "pid_chinadns=$pid_chinadns"
+}
 ```
