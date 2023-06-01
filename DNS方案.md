@@ -199,6 +199,7 @@ custom_dns_blackip() {
 custom_dns_start() {
     pid_coredns=$(coredns </dev/null &>/var/log/coredns.log & echo $!)
 
+    # 请使用最新版 chinands-ng (version >= 2023.06.01)
     local chiandns_arg="-c 127.0.0.1#65001 -t 127.0.0.1#65002"
 
     if is_global_mode; then # 白名单 (ignlist)
