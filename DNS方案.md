@@ -200,12 +200,12 @@ custom_dns_start() {
     pid_coredns=$(coredns </dev/null &>/var/log/coredns.log & echo $!)
 
     # 请使用最新版 chinadns-ng (version >= 2023.06.01)
-    local chiandns_arg="-c 127.0.0.1#65001 -t 127.0.0.1#65002"
+    local chinadns_arg="-c 127.0.0.1#65001 -t 127.0.0.1#65002"
 
     if is_global_mode; then # 白名单 (ignlist)
         pid_chinadns=$(
             trap "" CHLD # 避免僵尸进程
-            chinadns-ng $chiandns_arg \
+            chinadns-ng $chinadns_arg \
             -m <(list_ext_domain ignlist.ext) \
             -d gfw \
             -a sstp_white,sstp_white6 \
@@ -215,7 +215,7 @@ custom_dns_start() {
     elif is_gfwlist_mode; then # 黑名单 (gfwlist)
         pid_chinadns=$(
             trap "" CHLD # 避免僵尸进程
-            chinadns-ng $chiandns_arg \
+            chinadns-ng $chinadns_arg \
             -g gfwlist.txt,<(list_ext_domain gfwlist.ext) \
             -d chn \
             -A sstp_black,sstp_black6 \
@@ -225,7 +225,7 @@ custom_dns_start() {
     elif is_chnroute_mode; then # 白名单 (ignlist,chnlist,chnroute) + 黑名单 (gfwlist)
         pid_chinadns=$(
             trap "" CHLD # 避免僵尸进程
-            chinadns-ng $chiandns_arg \
+            chinadns-ng $chinadns_arg \
             -m chnlist.txt,<(list_ext_domain ignlist.ext) \
             -g gfwlist.txt,<(list_ext_domain gfwlist.ext) \
             -a sstp_white,sstp_white6 \
@@ -239,8 +239,8 @@ custom_dns_start() {
 
 # 关闭dns进程，stop时调用
 custom_dns_stop() {
-    kill -9 $(pidof coredns) &>/dev/null
-    kill -9 $(pidof chinadns-ng) &>/dev/null
+    kill -9 $pid_coredns &>/dev/null
+    kill -9 $pid_chinadns &>/dev/null
 }
 
 # 打印运行状态，status时调用
@@ -254,7 +254,7 @@ custom_dns_flush() {
     ! ss_tproxy_is_started && return
 
     # 重启 coredns 进程
-    kill -9 $(pidof coredns)
+    kill -9 $pid_coredns
     pid_coredns=$(coredns </dev/null &>/var/log/coredns.log & echo $!)
 
     # 更新 pid 文件
