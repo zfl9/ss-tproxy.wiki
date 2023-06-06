@@ -203,28 +203,37 @@ custom_dns_start() {
     local chiandns_arg="-c 127.0.0.1#65001 -t 127.0.0.1#65002"
 
     if is_global_mode; then # 白名单 (ignlist)
-        pid_chinadns=$(chinadns-ng $chiandns_arg \
+        pid_chinadns=$(
+            trap "" CHLD # 避免僵尸进程
+            chinadns-ng $chiandns_arg \
             -m <(list_ext_domain ignlist.ext) \
             -d gfw \
             -a sstp_white,sstp_white6 \
             </dev/null &>/var/log/chinadns.log &
-            echo $!)
+            echo $!
+        )
     elif is_gfwlist_mode; then # 黑名单 (gfwlist)
-        pid_chinadns=$(chinadns-ng $chiandns_arg \
+        pid_chinadns=$(
+            trap "" CHLD # 避免僵尸进程
+            chinadns-ng $chiandns_arg \
             -g gfwlist.txt,<(list_ext_domain gfwlist.ext) \
             -d chn \
             -A sstp_black,sstp_black6 \
             </dev/null &>/var/log/chinadns.log &
-            echo $!)
+            echo $!
+        )
     elif is_chnroute_mode; then # 白名单 (ignlist,chnlist,chnroute) + 黑名单 (gfwlist)
-        pid_chinadns=$(chinadns-ng $chiandns_arg \
-            -g gfwlist.txt,<(list_ext_domain gfwlist.ext) \
+        pid_chinadns=$(
+            trap "" CHLD # 避免僵尸进程
+            chinadns-ng $chiandns_arg \
             -m chnlist.txt,<(list_ext_domain ignlist.ext) \
+            -g gfwlist.txt,<(list_ext_domain gfwlist.ext) \
             -a sstp_white,sstp_white6 \
             -A sstp_black,sstp_black6 \
             -4 sstp_white -6 sstp_white6 \
             </dev/null &>/var/log/chinadns.log &
-            echo $!)
+            echo $!
+        )
     fi
 }
 
