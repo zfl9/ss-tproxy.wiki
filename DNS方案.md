@@ -4,6 +4,8 @@
 
 ## 给内置 DNS 套上 DoH/DoT
 
+> **更新：`ss-tproxy v4.8+` + `chinadns-ng 2024.04.27+` 已支持 DoT。**
+
 以 <https://github.com/AdguardTeam/dnsproxy> 为例，给 direct 和 remote DNS 套上 DoH：
 
 ```bash
@@ -50,14 +52,14 @@ extra_status() {
 
 使用 AdGuardHome 可以方便的查看 dns 日志、block 不想要的域名、以及广告过滤。
 
-AdGuardHome 的配置和用法就不介绍了，这里只说下如何接入 ss-tproxy，挂到 dnsmasq 前面：
+AdGuardHome 的配置和用法就不介绍了，这里只说下如何接入 ss-tproxy，挂到 chinadns-ng 前面：
 
 ```bash
 # 让 AdGuardHome 监听 53 端口
 dns_mainport='53'
 
 # dnsmasq 作为 AdGuardHome 的上游，监听非 53 端口
-dnsmasq_bind_port='54'
+chinadns_bind_port='54'
 
 pre_start() {
     # 设置所属 group、setgid 权限位 (只需执行一次)
@@ -74,6 +76,9 @@ post_stop() {
 ```
 
 ## 自定义 DNS：CoreDNS + chinadns-ng
+
+> chinadns-ng 2024.04.27+ 已支持 缓存、hosts、DoT 等功能，不再需要 coredns。\
+> 如果你想实现自己的 DNS 方案，可以参考这里的配置，因为核心思路还是一样的。
 
 来自：https://github.com/zfl9/ss-tproxy/discussions/218#discussioncomment-5977470
 
