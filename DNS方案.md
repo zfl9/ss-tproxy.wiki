@@ -58,7 +58,7 @@ AdGuardHome 的配置和用法就不介绍了，这里只说下如何接入 ss-t
 # 让 AdGuardHome 监听 53 端口
 dns_mainport='53'
 
-# dnsmasq 作为 AdGuardHome 的上游，监听非 53 端口
+# chinadns 作为 AdGuardHome 的上游，监听非 53 端口
 chinadns_bind_port='54'
 
 pre_start() {
