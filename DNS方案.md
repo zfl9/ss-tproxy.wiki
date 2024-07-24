@@ -37,7 +37,7 @@ pre_start() {
 
 post_stop() {
     # 关闭 dnsproxy
-    kill -9 $(pidof dnsproxy) &>/dev/null
+    kill_by_name dnsproxy
 }
 
 extra_status() {
@@ -244,8 +244,8 @@ custom_dns_start() {
 
 # 关闭dns进程，stop时调用
 custom_dns_stop() {
-    kill -9 $pid_coredns &>/dev/null
-    kill -9 $pid_chinadns &>/dev/null
+    kill_by_pid $pid_coredns
+    kill_by_pid $pid_chinadns
 }
 
 # 打印运行状态，status时调用
@@ -259,7 +259,7 @@ custom_dns_flush() {
     ! ss_tproxy_is_started && return
 
     # 重启 coredns 进程
-    kill -9 $pid_coredns
+    kill_by_pid $pid_coredns
     pid_coredns=$(coredns </dev/null &>/var/log/coredns.log & echo $!)
 
     # 更新 pid 文件
