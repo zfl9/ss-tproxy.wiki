@@ -147,7 +147,7 @@ coredns 配置文件 /etc/ss-tproxy/Corefile：
     # 转发给 chinadns-ng，进行分流
     forward . 127.0.0.1:65353 {
         import forward_common
-        # 因为 chinadns-ng 目前只支持 UDP
+        # 因为 chinadns-ng 目前只支持 UDP (新版本已支持 UDP/TCP)
         prefer_udp
     }
 }
